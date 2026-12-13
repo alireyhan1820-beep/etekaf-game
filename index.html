@@ -51,7 +51,19 @@
     }
     .note { font-size: 12px; color: #c9c1ad; margin-top: 20px; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+  <script>
+  const SUPABASE_URL = "https://onstvalbtzttksttarmx.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_sKayY6RVTM8YQo5sfZPlYw_xNclWeg-";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("Supabase client initialized");
+</script>
 <body>
   <main class="panel">
     <h1>عملیات اعتکاف</h1>
