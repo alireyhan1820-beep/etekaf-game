@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>عملیات اعتکاف؛ ۶۰ پرونده، ۶۰ مأموریت</title>
-  <style> 
+  <meta name="description" content="Etekaf Game؛ ۶۰ پرونده، ۶۰ مأموریت">
+  <title>Etekaf Game | عملیات اعتکاف</title>
+
+  <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -16,6 +19,7 @@
       place-items: center;
       padding: 20px;
     }
+
     .panel {
       width: 100%;
       max-width: 430px;
@@ -26,8 +30,18 @@
       text-align: center;
       box-shadow: 0 15px 40px #0005;
     }
-    h1 { color: #e4c98e; font-size: 25px; line-height: 1.8; }
-    p { line-height: 2; color: #e8e0ce; }
+
+    h1 {
+      color: #e4c98e;
+      font-size: 25px;
+      line-height: 1.8;
+    }
+
+    p {
+      line-height: 2;
+      color: #e8e0ce;
+    }
+
     input {
       width: 100%;
       padding: 15px;
@@ -35,9 +49,10 @@
       border-radius: 9px;
       border: 1px solid #b99b62;
       background: #fff8e9;
-      font-size: 18px;
+      font-size: 17px;
       text-align: center;
     }
+
     button {
       width: 100%;
       padding: 14px;
@@ -49,29 +64,117 @@
       font-weight: bold;
       cursor: pointer;
     }
-    .note { font-size: 12px; color: #c9c1ad; margin-top: 20px; }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #c9c1ad;
+      margin-top: 20px;
+    }
+
+    #message {
+      margin-top: 18px;
+      min-height: 35px;
+      overflow-wrap: anywhere;
+    }
+
+    .success { color: #a8e6b0; }
+    .error { color: #ffaaaa; }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-  <script>
-  const SUPABASE_URL = "https://onstvalbtzttksttarmx.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_sKayY6RVTM8YQo5sfZPlYw_xNclWeg-";
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-
-  console.log("Supabase client initialized");
-</script>
 <body>
   <main class="panel">
-    <h1>عملیات اعتکاف</h1>
-    <p>۶۰ پرونده، ۶۰ مأموریت</p>
-    <p>برای ورود به پرونده اختصاصی خود، کد دسترسی را وارد کنید.</p>
-    <input type="text" placeholder="کد اختصاصی دانش‌آموز" disabled>
-    <button disabled>ورود به عملیات</button>
-    <p class="note">سامانه در حال آماده‌سازی است.</p>
+    <h1>Etekaf Game</h1>
+    <p>عملیات اعتکاف؛ ۶۰ پرونده، ۶۰ مأموریت</p>
+
+    <p>
+      برای ورود به پرونده اختصاصی خود،
+      کد دسترسی را وارد کنید.
+    </p>
+
+    <form id="loginForm">
+      <input
+        id="accessCode"
+        type="password"
+        placeholder="کد اختصاصی دانش‌آموز"
+        minlength="12"
+        maxlength="128"
+        autocomplete="off"
+        required
+      >
+
+      <button id="loginButton" type="submit">
+        ورود به عملیات
+      </button>
+    </form>
+
+    <p id="message" aria-live="polite"></p>
+
+    <p class="note">
+      سامانه عملیات اعتکاف
+    </p>
   </main>
-</body>
-</html>
+
+  <script>
+    const LOGIN_URL =
+      "https://onstvalbtzttksttarmx.supabase.co/functions/v1/student-login";
+
+    const form = document.getElementById("loginForm");
+    const input = document.getElementById("accessCode");
+    const button = document.getElementById("loginButton");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const code = input.value.trim();
+
+      if (code.length < 12) {
+        message.className = "error";
+        message.textContent = "کد دسترسی باید حداقل ۱۲ نویسه باشد.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "در حال بررسی کد...";
+      message.className = "";
+      message.textContent = "لطفاً کمی صبر کنید.";
+
+      try {
+        const response = await fetch(LOGIN_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ code })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "کد ورود معتبر نیست."
+          );
+        }
+
+        if (!result.student || !result.student.full_name) {
+          throw new Error("پاسخ سرور کامل نیست.");
+        }
+
+        message.className = "success";
+        message.textContent =
+          "ورود آزمایشی موفق بود. خوش آمدی " +
+          result.student.full_name +
+          "؛ داشبورد در مرحله بعد ساخته می‌شود.";
+
+      } catch (error) {
+        message.className = "error";
+        message.textContent =
+          error.message || "ارتباط با سرور برقرار نشد.";
+      } finally {
+        button.disabled = false;
