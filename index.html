@@ -1,250 +1,218 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>پرواز | قرارگاه فرهنگی ایتکاف</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #142a29;
-      color: #f5efdf;
-      font-family: Tahoma, Arial, sans-serif;
-    }
-    .container {
-      max-width: 650px;
-      margin: auto;
-      padding: 20px;
-    }
-       header {
-      text-align: center;
-      padding: 35px 10px;
-      border-bottom: 1px solid #c9a96e;
-      margin-bottom: 30px;
-    }
-    .logo {
-      font-size: 42px;
-      color: #dfc58b;
-      font-weight: bold;
-    }
-    header h1 { font-size: 21px; }
-    .subtitle, .muted {
-      color: #d1d8d1;
-      font-size: 14px;
-      line-height: 2;
-    }
-    .card {
-      background: #1d3935;
-      border: 1px solid #c9a96e;
-      border-radius: 18px;
-      padding: 24px;
-      margin-bottom: 20px;
-    }
-        h2, h3 { color: #dfc58b; }
-    input {
-      display: block;
-      width: 100%;
-      padding: 16px;
-      margin: 14px 0;
-      border-radius: 10px;
-      border: 1px solid #c9a96e;
-      background: white;
-      color: #17302c;
-      font-size: 16px;
-      text-align: center;
-    }
-    button {
-      width: 100%;
-      padding: 15px;
-      border: 0;
-      border-radius: 10px;
-      background: #d7bd83;
-      color: #17302c;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 12px;
-    }
- button:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
-    .secondary {
-      background: #40544f;
-      color: white;
-    }
-    .hidden { display: none !important; }
-    .message {
-      text-align: center;
-      font-size: 14px;
-      line-height: 2;
-      margin-top: 15px;
-      color: #f3d89e;
-      overflow-wrap: anywhere;
-    }
-    .score {
-      text-align: center;
-      font-size: 38px;
-      color: #dfc58b;
-      font-weight: bold;
-      margin: 15px;
-    }
-    .mission {
-      border: 1px solid #667d70;
-      border-radius: 14px;
-      padding: 16px;
-      margin: 14px 0;
-    }
-    .mission h3 { font-size: 17px; }
-    footer {
-      text-align: center;
-      color: #aab8ad;
-      font-size: 12px;
-      padding: 20px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پرواز | قرارگاه فرهنگی ایتکاف</title>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#142a29;
+  color:#f5efdf;
+  font-family:Tahoma,Arial,sans-serif;
+}
+.container{max-width:650px;margin:auto;padding:20px}
+header{text-align:center;padding:35px 10px;border-bottom:1px solid #c9a96e;margin-bottom:30px}
+.logo{font-size:42px;color:#dfc58b;font-weight:bold}
+header h1{font-size:21px}
+.muted{color:#d1d8d1;font-size:14px;line-height:2}
+.card{
+  background:#1d3935;
+  border:1px solid #c9a96e;
+  border-radius:18px;
+  padding:24px;
+  margin-bottom:20px;
+}
+h2,h3{color:#dfc58b}
+input{
+  display:block;width:100%;padding:16px;margin:14px 0;
+  border-radius:10px;border:1px solid #c9a96e;
+  background:white;color:#17302c;font-size:16px;text-align:center;
+}
+button{
+  display:block;width:100%;padding:15px;margin-top:12px;
+  border:0;border-radius:10px;background:#d7bd83;
+  color:#17302c;font-size:15px;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.5}
+.secondary{background:#40544f;color:white}
+.hidden{display:none!important}
+.message{font-size:14px;line-height:2;margin-top:15px;color:#f3d89e;overflow-wrap:anywhere}
+.score{text-align:center;font-size:38px;color:#dfc58b}
+.mission{border:1px solid #667d70;border-radius:14px;padding:16px;margin:14px 0}
+footer{text-align:center;color:#aab8ad;font-size:12px;padding:20px}
+</style>
 </head>
 <body>
 <div class="container">
-     <header>
-    <div class="logo">پرواز</div>
-    <h1>قرارگاه فرهنگی ایتکاف</h1>
-    <div class="subtitle">۶۰ پرونده، ۶۰ مأموریت</div>
-  </header>
-  <!-- ورود و ثبت‌نام -->
-  <section id="authBox" class="card">
-    <h2 id="formTitle">ورود به عملیات</h2>
-    <p id="formDescription" class="muted">
-      کد اختصاصی خود را وارد کنید.
-    </p>
-    <input
-      id="accessCode"
-      type="text"
-      placeholder="کد اختصاصی دانش‌آموز"
-      autocomplete="off"
-    >
-    <input
-      id="fullName"
-      type="text"
-      class="hidden"
-      placeholder="نام و نام خانوادگی"
-      autocomplete="name"
-    >
-    <button id="mainButton" type="button">
-      ورود به عملیات
-    </button>
-    <button id="switchButton" class="secondary" type="button">
-      ثبت‌نام دانش‌آموز جدید
-    </button>
-    <div id="authMessage" class="message"></div>
-  </section>
-  <!-- پنل دانش‌آموز -->
-  <section id="dashboard" class="hidden">
-    <div class="card">
-      <p class="muted">خوش آمدی</p>
-      <h2 id="studentName"></h2>
-      <p class="muted">شهید اختصاص‌یافته به شما:</p>
-      <h2 id="martyrName">در حال دریافت اطلاعات...</h2>
-       <p class="muted">امتیاز کل شما</p>
-      <div id="totalScore" class="score">۰</div>
-    </div>
-    <div class="card">
-      <h2>مأموریت‌های شما</h2>
-      <div id="missionList">
-        در حال دریافت مأموریت‌ها...
-      </div>
-    </div>
-    <button id="logoutButton" class="secondary" type="button">
-      خروج از حساب
-    </button>
-  </section>
-  <footer>
-    پرواز | قرارگاه فرهنگی ایتکاف
-  </footer>
+<header>
+  <div class="logo">پرواز</div>
+  <h1>قرارگاه فرهنگی ایتکاف</h1>
+  <p class="muted">۶۰ پرونده، ۶۰ مأموریت</p>
+</header>
+<section id="authBox" class="card">
+  <h2 id="formTitle">ورود به عملیات</h2>
+  <p id="formDescription" class="muted">کد اختصاصی خود را وارد کنید.</p>
+  <input id="accessCode" type="text"
+    placeholder="کد اختصاصی دانش‌آموز" autocomplete="off">
+  <input id="fullName" type="text"
+    class="hidden" placeholder="نام و نام خانوادگی">
+  <button id="mainButton" type="button">ورود به عملیات</button>
+  <button id="switchButton" class="secondary" type="button">
+    ثبت‌نام دانش‌آموز جدید
+  </button>
+  <div id="authMessage" class="message" aria-live="polite"></div>
+</section>
+<section id="dashboard" class="hidden">
+  <div class="card">
+    <p class="muted">خوش آمدی</p>
+    <h2 id="studentName"></h2>
+    <p class="muted">شهید اختصاص‌یافته به شما:</p>
+    <h2 id="martyrName"></h2>
+    <p class="muted">امتیاز کل شما</p>
+    <div id="totalScore" class="score">۰</div>
+  </div>
+  <div class="card">
+    <h2>مأموریت‌های شما</h2>
+    <div id="missionList">در حال دریافت مأموریت‌ها...</div>
+  </div>
+  <button id="logoutButton" class="secondary" type="button">خروج از حساب</button>
+</section>
+<footer>پرواز | قرارگاه فرهنگی ایتکاف</footer>
 </div>
 <script>
 "use strict";
-/* اتصال به Supabase */
-    const SUPABASE_URL =
-  "https://onstvalbtzttksttarmx.supabase.co";
-const SUPABASE_KEY =
-  "sb_publishable_sKayY6RVTM8YQo5sfZPlYw_xNclWeg-";
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-  console.log("پرواز: JavaScript اجرا شد");
-let registerMode = false;
-const $ = (id) => document.getElementById(id);
-/* نمایش پیام */
-function showMessage(message, isError = false) {
-  $("authMessage").textContent = message;
-  $("authMessage").style.color =
-    isError ? "#ffb5a8" : "#f3d89e";
-}
-/* تغییر حالت ورود و ثبت‌نام */
-function switchMode() {
-  registerMode = !registerMode;
-  $("fullName").classList.toggle(
-    "hidden",
-    !registerMode
-  );
+/* تنظیمات اتصال */
+  
   $("formTitle").textContent = registerMode
     ? "ثبت‌نام در قرارگاه"
     : "ورود به عملیات";
   $("formDescription").textContent = registerMode
-    ? "کد اختصاصی و نام و نام خانوادگی خود را وارد کنید."
+    ? "کد اختصاصی و نام و نام خانوادگی را وارد کنید."
     : "کد اختصاصی خود را وارد کنید.";
   $("mainButton").textContent = registerMode
     ? "ثبت‌نام و ورود"
     : "ورود به عملیات";
   $("switchButton").textContent = registerMode
-    ? "قبلاً ثبت‌نام کرده‌ام"
+    ? "بازگشت به ورود"
     : "ثبت‌نام دانش‌آموز جدید";
+  message("");
+}
+/* ورود و ثبت‌نام */
+async function submitForm() {
+  const code = $("accessCode").value.trim();
+  const fullName = $("fullName").value.trim();
+  const button = $("mainButton");
+  if (!code) {
+    message("لطفاً کد اختصاصی را وارد کنید.", true);
+    return;
+  }
+  if (registerMode && !fullName) {
+    message("لطفاً نام و نام خانوادگی را وارد کنید.", true);
+    return;
+  }
+  button.disabled = true;
+  message("در حال بررسی اطلاعات...");
+  try {
+    const client = getDB();
+    const functionName = registerMode
+      ? "student-register"
+      : "student-login";
+    const body = registerMode
+      ? {code, full_name: fullName}
+      : {code};
+    const {data, error} = await client.functions.invoke(
+      functionName,
+      {body}
+    );
     
-    if (Number(mission.stage_number) === 3) {
-      const note = document.createElement("p");
-      note.className = "muted";
-      note.textContent =
-        "این مأموریت برای تأمل شخصی شماست و امتیازی ندارد.";
-      item.appendChild(note);
+    await loadDashboard(authData.user);
+  } catch (error) {
+    console.error(error);
+    message(error.message || "خطا در ارتباط با سرور.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+/* بارگذاری اطلاعات دانش‌آموز */
+async function loadDashboard(user) {
+  try {
+    const client = getDB();
+    const {data: student, error: studentError} = await client
+      .from("students")
+      .select("id,full_name,martyr_id,total_score")
+      .eq("auth_user_id", user.id)
+      .single();
+    if (studentError) throw studentError;
+    $("studentName").textContent = student.full_name;
+    $("totalScore").textContent =
+      Number(student.total_score || 0).toLocaleString("fa-IR");
+    $("martyrName").textContent = "در حال دریافت...";
+    if (student.martyr_id) {
+      const {data: martyr, error: martyrError} = await client
+        .from("martyrs")
+        .select("full_name")
+        .eq("id", student.martyr_id)
+        .single();
+      if (martyrError) throw martyrError;
+      $("martyrName").textContent = martyr.full_name;
+    } else {
+      $("martyrName").textContent = "پرونده‌ای اختصاص نیافته است.";
     }
-    list.appendChild(item);
+    const {data: missions, error: missionError} = await client
+      .from("missions")
+      .select("id,title,description,stage_number,is_active")
+      .eq("is_active", true)
+      .order("stage_number");
+        const score = scores.find(s => s.mission_id === mission.id);
+    const points = document.createElement("p");
+    points.className = "muted";
+    points.textContent = "امتیاز ثبت‌شده: " +
+      Number(score?.score || 0).toLocaleString("fa-IR");
+    box.append(title, description, points);
+    list.appendChild(box);
   });
 }
 /* خروج */
 async function logout() {
-  const { error } = await db.auth.signOut();
-  if (error) {
-    alert("خروج انجام نشد: " + error.message);
-    return;
-  }
-  $("dashboard").classList.add("hidden");
-  $("authBox").classList.remove("hidden");
-  $("accessCode").value = "";
-  $("fullName").value = "";
-  registerMode = false;
-  switchMode();
-  showMessage("با موفقیت خارج شدید.");
-}
-/* بررسی نشست قبلی */
-async function checkExistingSession() {
-  const { data, error } = await db.auth.getSession();
-  if (error) {
-    console.error(error);
-    return;
-  }
-  if (data.session?.user) {
-    await loadDashboard(data.session.user);
+  const button = $("logoutButton");
+  button.disabled = true;
+  try {
+    const client = getDB();
+    const {error} = await client.auth.signOut();
+    if (error) throw error;
+    $("dashboard").classList.add("hidden");
+    $("authBox").classList.remove("hidden");
+    $("accessCode").value = "";
+    $("fullName").value = "";
+    if (registerMode) switchMode();
+    message("با موفقیت خارج شدید.");
+  } catch (error) {
+    alert("خطا در خروج: " + error.message);
+  } finally {
+    button.disabled = false;
   }
 }
-/* اتصال دکمه‌ها */
-$("switchButton").addEventListener("click", switchMode);
+/* اتصال دکمه‌ها، قبل از هر ارتباط با سرور */
+  $("switchButton").addEventListener("click", switchMode);
 $("mainButton").addEventListener("click", submitForm);
 $("logoutButton").addEventListener("click", logout);
-checkExistingSession();
+/* بررسی نشست قبلی */
+(async function checkSession() {
+  try {
+    const client = getDB();
+    const {data, error} = await client.auth.getSession();
+    if (error) throw error;
+    if (data.session?.user) {
+      await loadDashboard(data.session.user);
+    }
+  } catch (error) {
+    console.error(error);
+    message("برای ورود آماده هستید. کد اختصاصی خود را وارد کنید.", true);
+  }
+})();
 </script>
 </body>
 </html>
