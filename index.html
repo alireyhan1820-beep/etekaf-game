@@ -205,10 +205,11 @@ async function submitForm() {
 
     await loadDashboard(authData.user);
 
-catch (error) {
+} catch (error) {
   console.error(error);
+
   let detail = error.message || "خطا در ارتباط با سرور.";
-console.log("REGISTER ERROR:", error, error.context);
+
   if (error.context) {
     try {
       const body = await error.context.clone().json();
