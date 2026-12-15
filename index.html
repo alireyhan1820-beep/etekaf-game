@@ -205,12 +205,24 @@ async function submitForm() {
 
     await loadDashboard(authData.user);
 
-  } catch (error) {
-    console.error(error);
-    message(error.message || "خطا در ارتباط با سرور.", true);
-  } finally {
-    button.disabled = false;
+catch (error) {
+  console.error(error);
+  let detail = error.message || "خطا در ارتباط با سرور.";
+
+  if (error.context) {
+    try {
+      const body = await error.context.clone().json();
+      detail += " | " + JSON.stringify(body);
+    } catch (e) {
+      try {
+        detail += " | " + await error.context.clone().text();
+      } catch (_) {}
+    }
   }
+
+  message(detail, true);
+} finally {
+  button.disabled = false;
 }
 
 /* بارگذاری اطلاعات دانش‌آموز */
