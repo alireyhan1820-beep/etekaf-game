@@ -226,6 +226,7 @@ async function submitForm() {
 }
 }
 /* بارگذاری اطلاعات دانش‌آموز */
+  async function loadDashboard(user) {
   try {
     const client = getDB();
           const {data: student, error: studentError} = await client
