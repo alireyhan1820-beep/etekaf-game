@@ -226,7 +226,7 @@ async function submitForm() {
 }
 }
 /* بارگذاری اطلاعات دانش‌آموز */
-async function loadDashboard(user) {
+if (scoreError) throw scoreError;
   try {
     const client = getDB();
           const {data: student, error: studentError} = await client
@@ -235,8 +235,10 @@ async function loadDashboard(user) {
       .eq("auth_user_id", user.id)
       .single();
 
-    if (studentError) throw studentError;
-
+if (studentError) {
+  console.error("STUDENTS ERROR:", studentError);
+  throw new Error("خطای جدول students: " + studentError.message);
+}
     $("studentName").textContent = student.full_name;
     $("totalScore").textContent =
       Number(student.total_score || 0).toLocaleString("fa-IR");
@@ -262,15 +264,19 @@ async function loadDashboard(user) {
       .eq("is_active", true)
       .order("stage_number");
 
-    if (missionError) throw missionError;
-
+if (missionError) {
+  console.error("MISSIONS ERROR:", missionError);
+  throw new Error("خطای جدول missions: " + missionError.message);
+}
     const {data: scores, error: scoreError} = await client
       .from("scores")
       .select("mission_id,score")
       .eq("student_id", student.id);
 
-    if (scoreError) throw scoreError;
-
+if (scoreError) {
+  console.error("SCORES ERROR:", scoreError);
+  throw new Error("خطای جدول scores: " + scoreError.message);
+}
     renderMissions(missions || [], scores || []);
 
     $("authBox").classList.add("hidden");
