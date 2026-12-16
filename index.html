@@ -226,7 +226,6 @@ async function submitForm() {
 }
 }
 /* بارگذاری اطلاعات دانش‌آموز */
-if (scoreError) throw scoreError;
   try {
     const client = getDB();
           const {data: student, error: studentError} = await client
