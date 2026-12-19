@@ -357,7 +357,69 @@ async function submitForm() {
       throw new Error("تأیید حساب انجام نشد.");
     }
 
-    await loadDashboard(authData.user);
+    async function loadDashboard(user) {
+  const client = getDB();
+
+  const { data: student, error: studentError } = await client
+    .from("students")
+    .select("id,full_name,martyr_id,total_score")
+    .eq("auth_user_id", user.id)
+    .single();
+
+  if (studentError) throw studentError;
+
+  $("studentName").textContent = student.full_name;
+  $("totalScore").textContent =
+    Number(student.total_score || 0).toLocaleString("fa-IR");
+
+  const { data: martyr, error: martyrError } = await client
+    .from("martyrs")
+    .select("full_name")
+    .eq("id", student.martyr_id)
+    .single();
+
+  if (martyrError) throw martyrError;
+  $("martyrName").textContent = martyr.full_name;
+
+  const { data: missions, error: missionError } = await client
+    .from("missions")
+    .select("id,title,description,stage_number,is_active")
+    .eq("is_active", true)
+    .order("stage_number");
+
+  if (missionError) throw missionError;
+
+  const { data: settings, error: settingsError } = await client
+    .from("game_settings")
+    .select("stage_number,is_open,start_at,end_at")
+    .order("stage_number");
+
+  if (settingsError) throw settingsError;
+
+  const { data: answers, error: answersError } = await client
+    .from("answers")
+    .select("mission_id")
+    .eq("student_id", student.id);
+
+  if (answersError) throw answersError;
+
+  const { data: scores, error: scoresError } = await client
+    .from("scores")
+    .select("mission_id,score")
+    .eq("student_id", student.id);
+
+  if (scoresError) throw scoresError;
+
+  renderMissions(
+    missions || [],
+    scores || [],
+    settings || [],
+    answers || []
+  );
+
+  $("authBox").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+}
 
   } catch (error) {
 
@@ -507,8 +569,79 @@ async function loadDashboard(user) {
 
 /* نمایش مأموریت‌ها */
 
-function renderMissions(missions, scores) {
+function renderMissions(missions, scores, settings, answers) {
+  const list = $("missionList");
+  list.replaceChildren();
 
+  const now = Date.now();
+
+  missions.forEach(mission => {
+    const box = document.createElement("div");
+    box.className = "mission";
+
+    const setting = settings.find(
+      item => item.stage_number === mission.stage_number
+    );
+
+    const completed = answers.some(
+      item => item.mission_id === mission.id
+    );
+
+    const previousCompleted = mission.stage_number === 1 ||
+      answers.some(answer => {
+        const previous = missions.find(
+          m => m.id === answer.mission_id
+        );
+        return previous &&
+          previous.stage_number === mission.stage_number - 1;
+      });
+
+    const started = setting?.start_at &&
+      now >= new Date(setting.start_at).getTime();
+
+    const notEnded = setting?.end_at &&
+      now < new Date(setting.end_at).getTime();
+
+    const unlocked =
+      setting?.is_open &&
+      started &&
+      notEnded &&
+      previousCompleted;
+
+    const title = document.createElement("h3");
+    title.textContent = mission.title;
+
+    const description = document.createElement("p");
+    description.className = "muted";
+    description.textContent = mission.description || "";
+
+    const status = document.createElement("p");
+    status.className = "muted";
+
+    if (completed) {
+      status.textContent = "✅ پاسخ شما ثبت شده است.";
+    } else if (!previousCompleted) {
+      status.textContent = "🔒 ابتدا مأموریت قبلی را تکمیل کنید.";
+    } else if (!unlocked) {
+      status.textContent = "🔒 این مأموریت هنوز باز نیست.";
+    } else {
+      status.textContent = "🟢 مأموریت در دسترس است.";
+    }
+
+    const score = scores.find(
+      item => item.mission_id === mission.id
+    );
+
+    const points = document.createElement("p");
+    points.className = "muted";
+    points.textContent =
+      "امتیاز: " +
+      Number(score?.score || 0).toLocaleString("fa-IR");
+
+    box.append(title, description, status, points);
+    list.appendChild(box);
+  });
+}
   const list = $("missionList");
 
   list.replaceChildren();
