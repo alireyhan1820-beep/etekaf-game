@@ -653,50 +653,7 @@ function renderMissions(missions, scores, settings, answers) {
     return;
   }
 
-  missions.forEach(mission => {
-
-    const box = document.createElement("div");
-
-    box.className = "mission";
-
-    const title = document.createElement("h3");
-
-    title.textContent =
-      mission.title || "مأموریت";
-
-    const description =
-      document.createElement("p");
-
-    description.className = "muted";
-
-    description.textContent =
-      mission.description || "";
-
-    const score = scores.find(
-      s => s.mission_id === mission.id
-    );
-
-    const points =
-      document.createElement("p");
-
-    points.className = "muted";
-
-    points.textContent =
-      "امتیاز ثبت‌شده: " +
-      Number(score?.score || 0)
-      .toLocaleString("fa-IR");
-
-    box.append(
-      title,
-      description,
-      points
-    );
-
-    list.appendChild(box);
-
-  });
-}
-
+ 
 /* خروج از حساب */
 
 async function logout() {
